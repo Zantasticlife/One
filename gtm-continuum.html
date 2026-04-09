@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTM Strategy Continuum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F8F8FA;
+      min-height: 100vh;
+      padding: 60px 44px 80px;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #AAAAAA;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-size: 33px;
+      font-weight: 800;
+      color: #0C0C0E;
+      letter-spacing: -0.9px;
+      line-height: 1.1;
+    }
+
+    .header p {
+      font-size: 14.5px;
+      color: #8A8A9A;
+      margin-top: 9px;
+      font-weight: 400;
+    }
+
+    /* ── Company Buttons Bar ── */
+    .company-row-wrapper {
+      position: relative;
+      height: 62px;
+      margin-bottom: 18px;
+    }
+
+    .company-btn {
+      position: absolute;
+      transform: translateX(-50%);
+      padding: 6px 15px;
+      border-radius: 100px;
+      border: 1.5px solid transparent;
+      background: white;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    .company-btn:hover {
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 5px 16px rgba(0,0,0,0.10);
+    }
+
+    .company-btn.active {
+      color: white !important;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    }
+
+    .company-btn.active:hover {
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    /* ── Spectrum ── */
+    .spectrum-wrapper {
+      margin-bottom: 40px;
+    }
+
+    .spectrum-ends {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .end-label { display: flex; flex-direction: column; gap: 2px; }
+
+    .end-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .end-tag.b2b { color: #0F1729; }
+    .end-tag.b2c { color: #C94910; text-align: right; }
+
+    .end-sub {
+      font-size: 11px;
+      color: #BABAC8;
+      font-weight: 400;
+    }
+    .end-sub.right { text-align: right; }
+
+    .spectrum-bar {
+      height: 6px;
+      border-radius: 100px;
+      background: linear-gradient(
+        to right,
+        #0A0F20 0%,
+        #163472 17%,
+        #4F46D9 36%,
+        #9333EA 50%,
+        #EC4899 67%,
+        #F5601E 84%,
+        #E03D06 100%
+      );
+    }
+
+    .tick-marks {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10%;
+      margin-top: 10px;
+    }
+
+    .tick {
+      font-size: 9.5px;
+      color: #C4C4D0;
+      font-weight: 500;
+      text-align: center;
+      flex: 1;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Cards Section ── */
+    #cards-section {
+      position: relative;
+    }
+
+    /* SVG overlay  -  fixed so getBoundingClientRect coords align */
+    #connection-lines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.4fr 1fr 1.1fr;
+      gap: 11px;
+      align-items: start;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .col-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #C4C4D0;
+      padding: 0 2px;
+      margin-bottom: 2px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #EAEAF0;
+      border-radius: 12px;
+      padding: 13px 14px 12px;
+      transition: opacity 0.28s ease, filter 0.28s ease, box-shadow 0.28s ease, transform 0.2s ease;
+      cursor: default;
+    }
+
+    /* Default hover  -  only when nothing is selected */
+    body:not(.has-selection) .card:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      transform: translateY(-1px);
+    }
+
+    .card.greyed {
+      opacity: 0.13;
+      filter: grayscale(1);
+    }
+
+    .card.highlighted {
+      opacity: 1;
+      filter: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111118;
+      line-height: 1.3;
+      letter-spacing: -0.15px;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: #9898AE;
+      line-height: 1.55;
+      padding-left: 15px;
+    }
+
+    /* Column accent top borders */
+    .col-b2b-core .card  { border-top: 2.5px solid #163472; }
+    .col-b2b-lean .card  { border-top: 2.5px solid #3560C4; }
+    .col-universal .card { border-top: 2.5px solid #8B5CF6; }
+    .col-b2c-lean .card  { border-top: 2.5px solid #EC4899; }
+    .col-b2c-core .card  { border-top: 2.5px solid #F5601E; }
+
+    /* ── Insight Box ── */
+    .insight-box {
+      margin-top: 26px;
+      background: white;
+      border: 1.5px solid #EAEAF0;
+      border-radius: 16px;
+      padding: 22px 26px 20px;
+      display: none;
+    }
+
+    .insight-box.visible {
+      display: block;
+      animation: fadeUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .insight-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+
+    .insight-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .insight-company {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0C0C0E;
+      letter-spacing: -0.15px;
+    }
+
+    .insight-divider {
+      width: 1px;
+      height: 12px;
+      background: #DDDDE4;
+      margin: 0 2px;
+    }
+
+    .insight-subtitle {
+      font-size: 11px;
+      color: #AAAABC;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    .insight-text {
+      font-size: 13px;
+      color: #3C3C4E;
+      line-height: 1.72;
+    }
+
+    .insight-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 13px;
+    }
+
+    .insight-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: #F3F3F8;
+      color: #6666AA;
+      letter-spacing: 0.1px;
+    }
+
+    /* ── Footnote ── */
+    .footnote {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 11px;
+      color: #C8C8D8;
+      letter-spacing: 0.15px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="eyebrow">Strategic Frameworks</div>
+      <h1>Go-To-Market Strategy Continuum</h1>
+      <p>Major GTM motions mapped from enterprise sales to consumer growth  -  select a company to explore</p>
+    </div>
+
+    <!-- Company Buttons -->
+    <div class="company-row-wrapper" id="company-row"></div>
+
+    <!-- Spectrum Bar -->
+    <div class="spectrum-wrapper">
+      <div class="spectrum-ends">
+        <div class="end-label">
+          <span class="end-tag b2b">B2B</span>
+          <span class="end-sub">Enterprise &amp; Business</span>
+        </div>
+        <div class="end-label">
+          <span class="end-tag b2c">B2C</span>
+          <span class="end-sub right">Consumer &amp; Mass Market</span>
+        </div>
+      </div>
+      <div class="spectrum-bar"></div>
+      <div class="tick-marks">
+        <div class="tick">Core B2B</div>
+        <div class="tick">B2B Leaning</div>
+        <div class="tick">Universal</div>
+        <div class="tick">B2C Leaning</div>
+        <div class="tick">Core B2C</div>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <div id="cards-section">
+      <svg id="connection-lines" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <div class="grid">
+
+        <!-- Core B2B -->
+        <div class="column col-b2b-core">
+          <div class="col-label">Core B2B</div>
+
+          <div class="card" id="card-slg">
+            <div class="card-top">
+              <div class="dot" style="background:#163472"></div>
+              <div class="card-name">Sales-Led Growth</div>
+            </div>
+            <div class="card-desc">Outbound sales team drives acquisition through demos, calls, and relationship-building</div>
+          </div>
+
+          <div class="card" id="card-abm">
+            <div class="card-top">
+              <div class="dot" style="background:#163472"></div>
+              <div class="card-name">Account-Based Marketing</div>
+            </div>
+            <div class="card-desc">Marketing &amp; sales aligned on a precise list of high-value named accounts</div>
+          </div>
+        </div>
+
+        <!-- B2B Leaning -->
+        <div class="column col-b2b-lean">
+          <div class="col-label">B2B Leaning</div>
+
+          <div class="card" id="card-partner">
+            <div class="card-top">
+              <div class="dot" style="background:#3560C4"></div>
+              <div class="card-name">Partner / Channel-Led</div>
+            </div>
+            <div class="card-desc">Resellers, SIs, and tech partners distribute on your behalf across markets</div>
+          </div>
+
+          <div class="card" id="card-devled">
+            <div class="card-top">
+              <div class="dot" style="background:#3560C4"></div>
+              <div class="card-name">Developer-Led Growth</div>
+            </div>
+            <div class="card-desc">Bottom-up adoption via APIs, SDKs, or open-source that expands into enterprise</div>
+          </div>
+        </div>
+
+        <!-- Universal -->
+        <div class="column col-universal">
+          <div class="col-label">Universal</div>
+
+          <div class="card" id="card-plg">
+            <div class="card-top">
+              <div class="dot" style="background:#8B5CF6"></div>
+              <div class="card-name">Product-Led Growth</div>
+            </div>
+            <div class="card-desc">The product drives its own acquisition, conversion, and expansion (Slack, Figma, Duolingo)</div>
+          </div>
+
+          <div class="card" id="card-freemium">
+            <div class="card-top">
+              <div class="dot" style="background:#8B5CF6"></div>
+              <div class="card-name">Freemium</div>
+            </div>
+            <div class="card-desc">Free tier acquires users at scale; monetization flows through premium upgrades</div>
+          </div>
+
+          <div class="card" id="card-community">
+            <div class="card-top">
+              <div class="dot" style="background:#8B5CF6"></div>
+              <div class="card-name">Community-Led Growth</div>
+            </div>
+            <div class="card-desc">Engaged community of users or practitioners generates organic advocacy and retention</div>
+          </div>
+
+          <div class="card" id="card-content">
+            <div class="card-top">
+              <div class="dot" style="background:#8B5CF6"></div>
+              <div class="card-name">Content / SEO-Led</div>
+            </div>
+            <div class="card-desc">Long-form content, search rankings, and thought leadership pull in qualified demand</div>
+          </div>
+
+          <div class="card" id="card-influencer">
+            <div class="card-top">
+              <div class="dot" style="background:#8B5CF6"></div>
+              <div class="card-name">Influencer / Creator-Led</div>
+            </div>
+            <div class="card-desc">Trusted voices in niche communities drive awareness and purchase intent</div>
+          </div>
+        </div>
+
+        <!-- B2C Leaning -->
+        <div class="column col-b2c-lean">
+          <div class="col-label">B2C Leaning</div>
+
+          <div class="card" id="card-viral">
+            <div class="card-top">
+              <div class="dot" style="background:#EC4899"></div>
+              <div class="card-name">Viral / Referral-Led</div>
+            </div>
+            <div class="card-desc">Engineered word-of-mouth via referral mechanics or inherently shareable product design</div>
+          </div>
+
+          <div class="card" id="card-marketplace">
+            <div class="card-top">
+              <div class="dot" style="background:#EC4899"></div>
+              <div class="card-name">Marketplace-Led</div>
+            </div>
+            <div class="card-desc">Distribution through third-party platforms  -  App Store, Amazon, Etsy  -  at built-in scale</div>
+          </div>
+
+          <div class="card" id="card-subscription">
+            <div class="card-top">
+              <div class="dot" style="background:#EC4899"></div>
+              <div class="card-name">Subscription-Led</div>
+            </div>
+            <div class="card-desc">Model depends on low churn and high LTV  -  acquisition is secondary to retention</div>
+          </div>
+        </div>
+
+        <!-- Core B2C -->
+        <div class="column col-b2c-core">
+          <div class="col-label">Core B2C</div>
+
+          <div class="card" id="card-performance">
+            <div class="card-top">
+              <div class="dot" style="background:#F5601E"></div>
+              <div class="card-name">Paid Performance</div>
+            </div>
+            <div class="card-desc">Google, Meta, TikTok ads optimized for CAC/LTV  -  backbone of most D2C brands</div>
+          </div>
+
+          <div class="card" id="card-brand">
+            <div class="card-top">
+              <div class="dot" style="background:#F5601E"></div>
+              <div class="card-name">Brand / Awareness-Led</div>
+            </div>
+            <div class="card-desc">Heavy investment in identity, storytelling, and emotional resonance before conversion</div>
+          </div>
+
+          <div class="card" id="card-social">
+            <div class="card-top">
+              <div class="dot" style="background:#F5601E"></div>
+              <div class="card-name">Social Commerce</div>
+            </div>
+            <div class="card-desc">Discovery-to-checkout directly within social platforms  -  TikTok Shop, Instagram</div>
+          </div>
+
+          <div class="card" id="card-retail">
+            <div class="card-top">
+              <div class="dot" style="background:#F5601E"></div>
+              <div class="card-name">Retail / Distribution</div>
+            </div>
+            <div class="card-desc">Physical or digital shelf presence  -  Walmart, Target, Amazon  -  without owning the audience</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Insight Box -->
+    <div class="insight-box" id="insight-box">
+      <div class="insight-header">
+        <div class="insight-dot" id="insight-dot"></div>
+        <span class="insight-company" id="insight-company"></span>
+        <div class="insight-divider"></div>
+        <span class="insight-subtitle">GTM Motion Breakdown</span>
+      </div>
+      <div class="insight-text" id="insight-text"></div>
+      <div class="insight-tags" id="insight-tags"></div>
+    </div>
+
+    <div class="footnote">Most mature companies layer multiple GTM motions  -  e.g. PLG for SMB acquisition alongside enterprise SLG.</div>
+
+  </div>
+
+  <script>
+    // ── Data ──────────────────────────────────────────────────────────────────
+
+    const companies = [
+      {
+        id: 'salesforce',
+        name: 'Salesforce',
+        position: 9,
+        color: '#163472',
+        cards: ['slg', 'abm'],
+        tags: ['Sales-Led Growth', 'Account-Based Marketing', 'Enterprise Direct'],
+        insight: 'Salesforce built one of the most iconic Sales-Led GTM machines in software history. Marc Benioff pioneered direct enterprise cloud sales at a time when on-premise was the default  -  convincing risk-averse buyers required heavy relationship investment. Their model deployed a massive quota-carrying sales force organized by territory and vertical, paired with rigorous Account-Based Marketing: identifying high-value logos, then pursuing them with multi-threaded executive outreach, tailored ROI decks, and custom demos. ABM has been shown to increase average deal values by 171% and shorten sales cycles by 40% in enterprise SaaS. This high-touch motion made strategic sense because Salesforce was selling a core system of record requiring deep trust, IT buy-in, and multi-year commitments. The result: a $200B+ company built almost entirely on disciplined sales execution.'
+      },
+      {
+        id: 'twilio',
+        name: 'Twilio',
+        position: 26,
+        color: '#2458B8',
+        cards: ['devled', 'partner'],
+        tags: ['Developer-Led Growth', 'Self-Serve API', 'Land-and-Expand', 'Channel Partners'],
+        insight: 'Twilio pioneered Developer-Led Growth before the category had a name. Rather than selling to IT departments or procurement teams, Twilio put its product directly into developers\' hands  -  a few lines of code and a credit card, and you\'re sending SMS in minutes. Developers adopted it organically on personal projects, then advocated for company-wide adoption. This bottom-up land-and-expand motion drove Twilio from 900K developers in 2016 to 10M+ by 2020. A parallel partner ecosystem of systems integrators and ISVs  -  which has generated over $1.2B in joint pipeline since 2022  -  amplified reach into enterprise accounts that required formal procurement. The strategy was elegant: developers are both the user and the internal champion, making the traditional sales pitch unnecessary.'
+      },
+      {
+        id: 'hubspot',
+        name: 'HubSpot',
+        position: 40,
+        color: '#5048C8',
+        cards: ['content', 'freemium', 'partner'],
+        tags: ['Content / Inbound-Led', 'Freemium CRM', 'Certified Partner Network'],
+        insight: 'HubSpot famously ate their own cooking  -  their GTM was literally their product. As pioneers of inbound marketing, they built a content and SEO flywheel that attracted millions of marketers organically through free tools (website grader, blog templates, free CRM) and high-value educational content via HubSpot Academy. Over 70% of their customers come in through self-serve freemium acquisition. Their freemium CRM acted as a Trojan horse: solve an immediate pain for free, then upgrade naturally as the business grows. A certified partner ecosystem of agencies expanded global reach into SMB markets without requiring a direct salesforce. This strategy worked because their buyers  -  marketers  -  distrusted interruptive sales and trusted expertise demonstrated through content.'
+      },
+      {
+        id: 'slack',
+        name: 'Slack',
+        position: 50,
+        color: '#7C3AED',
+        cards: ['plg', 'community', 'viral'],
+        tags: ['Product-Led Growth', 'Viral Bottom-Up', 'Community Advocacy'],
+        insight: 'Slack\'s rise is the defining case study in Product-Led Growth. There was no outbound sales motion  -  individuals tried Slack for free, the product sold itself through daily delight, and it spread virally through organizations. The freemium model was generous enough for genuine adoption: teams hit message history limits only after they were already dependent on Slack. Every app integration Slack added became a new distribution channel  -  developers of those apps introduced Slack to their users. A community of power users and PLG practitioners became vocal public advocates. IT and procurement were often the last to know  -  by the time enterprise contracts were signed, Slack was already core infrastructure. Salesforce acquired Slack for $27.7B in 2021, validating that the best sales force can be the product itself.'
+      },
+      {
+        id: 'dropbox',
+        name: 'Dropbox',
+        position: 61,
+        color: '#B5179E',
+        cards: ['plg', 'freemium', 'viral'],
+        tags: ['Viral Referral Program', 'Freemium Storage', 'PLG'],
+        insight: 'Dropbox\'s referral program is the most cited growth case study in Silicon Valley for good reason. By offering 500MB of extra storage to both the referrer and the new user, Dropbox turned every existing user into a distribution channel  -  growing from 100K to 4M users in 15 months, a 3,900% increase. At peak, 35% of all daily signups came from referrals, with 2.8M invites sent in a single month (April 2010). The referral program permanently increased the user base by 60% and reduced customer acquisition costs by 60% compared to paid advertising. The mechanic worked because storage is universally understood, both parties received tangible value, and the product\'s core purpose  -  file sharing  -  inherently required inviting others. PLG + freemium + viral design in perfect alignment.'
+      },
+      {
+        id: 'netflix',
+        name: 'Netflix',
+        position: 74,
+        color: '#CC1F1F',
+        cards: ['subscription', 'brand', 'performance'],
+        tags: ['Subscription-Led', 'Content-Driven Retention', 'Brand Awareness', 'Performance Marketing'],
+        insight: 'Netflix\'s GTM is built almost entirely on subscriber lifetime value and retention, not acquisition cost. The primary job of their content strategy  -  including billions spent on originals  -  is to reduce churn by making cancellation feel like a loss. Marketing highlights must-watch titles to maximize perceived value; Netflix knows that a single breakout show can reverse declining engagement across an entire cohort. Acquisition is driven by brand awareness built over two decades, targeted performance marketing, and strong word-of-mouth. Their ad-supported tier, launched in 2022, has become so successful that more than half of new subscribers in available markets now choose it  -  expanding ARPU while lowering the subscription barrier. With 269.6M+ paid subscribers globally, Netflix proves that retention-first GTM compounds dramatically over time.'
+      },
+      {
+        id: 'nike',
+        name: 'Nike',
+        position: 91,
+        color: '#D94A12',
+        cards: ['brand', 'performance', 'social', 'retail'],
+        tags: ['Brand / Emotion-Led', 'Athlete Endorsement', 'Performance Marketing', 'Omnichannel Retail', 'Social Commerce'],
+        insight: 'Nike\'s GTM is a masterclass in layered brand-led growth at consumer scale. By associating the brand with elite athletic performance and cultural icons  -  Jordan, Serena, Ronaldo, Tiger  -  Nike built emotional equity that transcends product and makes "Just Do It" a worldwide rallying cry. This brand investment creates the desire; performance marketing on Google, Meta, and TikTok captures and converts it. Nike spends $4.7B annually on demand creation (2025), with major sports sponsorships  -  Olympics, FIFA World Cup, NBA  -  as the centerpiece. Social commerce on Instagram and TikTok now creates direct revenue channels with stronger margins. An omnichannel retail distribution strategy ensures Nike products are everywhere consumers shop, while flagship stores serve as brand experience centers that no online channel can replicate. Brand creates demand; distribution and performance marketing close it.'
+      }
+    ];
+
+    // ── Render Buttons ─────────────────────────────────────────────────────────
+
+    const companyRow = document.getElementById('company-row');
+
+    companies.forEach(company => {
+      const btn = document.createElement('button');
+      btn.className = 'company-btn';
+      btn.id = 'btn-' + company.id;
+      btn.textContent = company.name;
+      btn.style.left = company.position + '%';
+      btn.style.borderColor = company.color;
+      btn.style.color = company.color;
+      btn.addEventListener('click', () => handleClick(company.id));
+      companyRow.appendChild(btn);
+    });
+
+    // ── State ──────────────────────────────────────────────────────────────────
+
+    let activeId = null;
+
+    function handleClick(id) {
+      if (activeId === id) {
+        activeId = null;
+        resetAll();
+      } else {
+        activeId = id;
+        activateCompany(id);
+      }
+    }
+
+    // ── Reset ──────────────────────────────────────────────────────────────────
+
+    function resetAll() {
+      document.body.classList.remove('has-selection');
+
+      companies.forEach(c => {
+        const btn = document.getElementById('btn-' + c.id);
+        btn.style.background = 'white';
+        btn.style.color = c.color;
+        btn.classList.remove('active');
+      });
+
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.remove('greyed', 'highlighted');
+        card.style.boxShadow = '';
+      });
+
+      clearLines();
+      document.getElementById('insight-box').classList.remove('visible');
+    }
+
+    // ── Activate ───────────────────────────────────────────────────────────────
+
+    function activateCompany(id) {
+      const company = companies.find(c => c.id === id);
+      if (!company) return;
+
+      document.body.classList.add('has-selection');
+
+      // Buttons
+      companies.forEach(c => {
+        const btn = document.getElementById('btn-' + c.id);
+        if (c.id === id) {
+          btn.style.background = c.color;
+          btn.style.color = 'white';
+          btn.classList.add('active');
+        } else {
+          btn.style.background = 'white';
+          btn.style.color = c.color;
+          btn.classList.remove('active');
+        }
+      });
+
+      // Cards
+      document.querySelectorAll('.card').forEach(card => {
+        const cardId = card.id.replace('card-', '');
+        if (company.cards.includes(cardId)) {
+          card.classList.remove('greyed');
+          card.classList.add('highlighted');
+          card.style.boxShadow = `0 0 0 2px ${company.color}30, 0 6px 22px ${company.color}1A`;
+        } else {
+          card.classList.add('greyed');
+          card.classList.remove('highlighted');
+          card.style.boxShadow = '';
+        }
+      });
+
+      // Lines
+      drawLines(company.cards, company.color);
+
+      // Insight box
+      populateInsight(company);
+    }
+
+    // ── Insight ────────────────────────────────────────────────────────────────
+
+    function populateInsight(company) {
+      document.getElementById('insight-dot').style.background = company.color;
+      document.getElementById('insight-company').textContent = company.name;
+      document.getElementById('insight-text').textContent = company.insight;
+
+      const tagsEl = document.getElementById('insight-tags');
+      tagsEl.innerHTML = '';
+      company.tags.forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'insight-tag';
+        span.textContent = tag;
+        tagsEl.appendChild(span);
+      });
+
+      const box = document.getElementById('insight-box');
+      box.style.borderColor = company.color + '33';
+      box.classList.remove('visible');
+      // Force reflow so animation replays
+      void box.offsetWidth;
+      box.classList.add('visible');
+    }
+
+    // ── Line Drawing ───────────────────────────────────────────────────────────
+
+    function clearLines() {
+      document.getElementById('connection-lines').innerHTML = '';
+    }
+
+    function drawLines(cardIds, color) {
+      const svg = document.getElementById('connection-lines');
+      svg.innerHTML = '';
+
+      // Collect center points (viewport coords, matching fixed-pos SVG)
+      const points = cardIds
+        .map(id => {
+          const el = document.getElementById('card-' + id);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.x - b.x);
+
+      if (points.length < 2) return;
+
+      // Curved paths between consecutive points
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const cx1 = p1.x + (p2.x - p1.x) * 0.42;
+        const cx2 = p1.x + (p2.x - p1.x) * 0.58;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${p1.x} ${p1.y} C ${cx1} ${p1.y}, ${cx2} ${p2.y}, ${p2.x} ${p2.y}`);
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '1.8');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke-dasharray', '5 4');
+        path.setAttribute('opacity', '0.5');
+        svg.appendChild(path);
+      }
+
+      // Dots at each card center
+      points.forEach(pt => {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', '5');
+        circle.setAttribute('fill', color);
+        circle.setAttribute('opacity', '0.75');
+        svg.appendChild(circle);
+      });
+    }
+
+    // ── Redraw on scroll/resize ────────────────────────────────────────────────
+
+    function redrawIfActive() {
+      if (!activeId) return;
+      const company = companies.find(c => c.id === activeId);
+      if (company) drawLines(company.cards, company.color);
+    }
+
+    window.addEventListener('resize', redrawIfActive);
+    window.addEventListener('scroll', redrawIfActive, { passive: true });
+
+  </script>
+</body>
+</html>
